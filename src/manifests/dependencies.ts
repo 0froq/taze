@@ -31,9 +31,10 @@ export function parseDependencies(
   pkg: any,
   type: DepType,
   shouldUpdate: (name: string) => boolean,
+  overrideKey = false,
 ): RawDep[] {
   return Object.entries(getByPath(pkg, type) || {})
-    .map(([name, { version, parents }]) => parseDependency({ name, version, type, shouldUpdate, parents }))
+    .map(([name, { version, parents }]) => parseDependency({ name, version, type, shouldUpdate, parents, overrideKey }))
 }
 
 export function parseDependency({
@@ -44,6 +45,7 @@ export function parseDependency({
   shouldUpdate,
   parents,
   hexHash,
+  overrideKey,
 }: {
   name: string
   version: string
@@ -52,6 +54,7 @@ export function parseDependency({
   shouldUpdate: (name: string) => boolean
   parents?: string[]
   hexHash?: string
+  overrideKey?: boolean
 }): RawDep {
   // Route `jsr:` specifiers (e.g. `"@std/cli": "jsr:^1.0.0"`) to the jsr
   // registry. Other specifiers default to npm. An explicit `packageType`
@@ -69,6 +72,9 @@ export function parseDependency({
   }
   if (hexHash) {
     dep.hexHash = hexHash
+  }
+  if (overrideKey) {
+    dep.overrideKey = true
   }
   return dep
 }

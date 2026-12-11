@@ -2,7 +2,7 @@ import type { CheckOptions, DependencyFilter, PackageData, Protocol, RangeMode, 
 import process from 'node:process'
 import { findMinimumForRange, isGreaterThan, isLessThan, normalize, satisfies } from 'verkit'
 import { getExcludeVersionRanges, getMaturityPeriodExcludeRanges, isVersionInExcludedRanges } from '../../utils/config'
-import { parsePnpmPackagePath, parseYarnPackagePath } from '../../utils/package'
+import { parseOverridePackageName, parseYarnPackagePath } from '../../utils/package'
 import { fetchJsrPackageMeta, fetchPackage } from '../../utils/packument'
 import { filterDeprecatedVersions, filterVersionsByMaturityPeriod, getMaxSatisfying, getPrefixedVersion } from '../../utils/versions'
 import { cache, cacheTTL, debug, inflightRequests, markCacheChanged, now, ttl } from '../cache'
@@ -248,10 +248,9 @@ async function resolveNpmDependency(
     const packages = parseYarnPackagePath(dep.name)
     resolvedName = packages.pop() ?? dep.name
   }
-  // manage pnpm overrides (e.g. "foo@1>bar")
-  else if (dep.source === 'pnpm.overrides') {
-    const packages = parsePnpmPackagePath(dep.name)
-    resolvedName = packages.pop() ?? dep.name
+  // manage overrides keys (e.g. "foo@1>bar", "bar:peer")
+  else if (dep.overrideKey || dep.source === 'pnpm.overrides' || dep.source === 'overrides') {
+    resolvedName = parseOverridePackageName(dep.name)
   }
 
   const pkgData = await getPackageData(resolvedName, dep.protocol, options.cwd, options.requestTimeout, options.retry, options.fastNpmMetaApiEndpoint)
@@ -325,7 +324,9 @@ async function resolveNpmDependency(
       }
     }
   }
-  catch {}
+  catch {
+    // node compatibility info is best-effort and never blocks an update
+  }
 
   if (err) {
     dep.diff = 'error'
