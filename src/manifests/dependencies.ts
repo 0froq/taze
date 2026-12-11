@@ -1,4 +1,5 @@
 import type { DepType, PackageType, RawDep, ResolvedDepChange } from '../types'
+import { isOverridesSource, parseOverridePackageName } from '../utils/package'
 
 interface FlattenPkgData { [key: string]: { version: string, parents: string[] } }
 
@@ -61,6 +62,11 @@ export function parseDependency({
   // (e.g. from the GitHub Actions manifest) always wins.
   const resolvedPackageType: PackageType = packageType
     ?? (version.startsWith('jsr:') ? 'jsr' : 'npm')
+  // Overrides keys are not package names. `update` is decided by the include /
+  // exclude filters, so it has to see the package the key points at.
+  const packageName = overrideKey || isOverridesSource(type)
+    ? parseOverridePackageName(name)
+    : name
   const dep: RawDep = {
     name,
     currentVersion: version,
@@ -68,7 +74,7 @@ export function parseDependency({
     source: type,
     packageType: resolvedPackageType,
     // when `updated` marked to `false`, it will be bypassed on resolving
-    update: shouldUpdate(name),
+    update: shouldUpdate(packageName),
   }
   if (hexHash) {
     dep.hexHash = hexHash

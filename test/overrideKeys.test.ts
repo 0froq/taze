@@ -18,10 +18,16 @@ it('parses nested overrides keys', () => {
   expect(parseOverridePackageName('vite@5>esbuild')).toBe('esbuild')
   expect(parseOverridePackageName('react-dom>react:peer')).toBe('react')
   expect(parseOverridePackageName('top@>=1>leaf:peer')).toBe('leaf')
-  expect(parseOverridePackageName('foo@^1.0.0>bar@2')).toBe('bar@2')
 })
 
-it('keeps specifiers that contain a `>`', () => {
-  expect(parseOverridePackageName('typescript@>=4.0.0 <5.0.0')).toBe('typescript@>=4.0.0 <5.0.0')
-  expect(parseOverridePackageName('typescript@5.0.0')).toBe('typescript@5.0.0')
+// A key's version specifier limits which parents the override applies to. It is
+// not the package to look up, and the registry would filter candidate versions
+// by it (`vue@^2` only returns 2.x).
+it('drops the selector version', () => {
+  expect(parseOverridePackageName('vue@^2:peer')).toBe('vue')
+  expect(parseOverridePackageName('foo@^1.0.0>bar@2')).toBe('bar')
+  expect(parseOverridePackageName('typescript@5.0.0')).toBe('typescript')
+  expect(parseOverridePackageName('typescript@>=4.0.0 <5.0.0')).toBe('typescript')
+  expect(parseOverridePackageName('@foo/bar@1.0.0')).toBe('@foo/bar')
+  expect(parseOverridePackageName('leaf@')).toBe('leaf')
 })

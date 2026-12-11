@@ -96,6 +96,30 @@ it('resolves the target package of every pnpm-workspace.yaml overrides key', asy
   `)
 })
 
+it('applies dependency filters to the package an overrides key points at', async () => {
+  const options: CheckOptions = {
+    cwd: `${process.cwd()}/test/fixtures/pnpm-overrides`,
+    loglevel: 'silent',
+    mode: 'major',
+    write: false,
+    force: true,
+    exclude: ['react'],
+  }
+
+  const { packages } = await CheckPackages(options, {})
+  const overrides = packages.find(p => p.name === 'pnpm-workspace:overrides') as PnpmWorkspaceMeta
+
+  expect(
+    Object.fromEntries(overrides.resolved.map(dep => [dep.name, [dep.update, dep.targetVersion]])),
+  ).toStrictEqual({
+    'react:peer': [false, '^18.0.0'],
+    '@types/node:prod': [true, '^24.0.0'],
+    'vite@5>esbuild:optional': [true, '^0.21.0'],
+    'vue:peer': [false, '*'],
+    'stylelint:optional': [false, '-'],
+  })
+})
+
 it('keeps overrides keys intact when writing', async () => {
   const context = parsePnpmWorkspaceYaml(`
 overrides:
