@@ -86,6 +86,12 @@ it('resolves the target package of every pnpm-workspace.yaml overrides key', asy
         "targetVersion": "*",
         "update": false,
       },
+      {
+        "name": "stylelint:optional",
+        "resolveError": undefined,
+        "targetVersion": "-",
+        "update": false,
+      },
     ]
   `)
 })

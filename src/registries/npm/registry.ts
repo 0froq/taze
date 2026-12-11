@@ -219,7 +219,9 @@ async function resolveNpmDependency(
   const dep = { ...raw } as ResolvedDepChange
 
   const mergedMode = mergeMode(dep.name, options)
-  if (isLocalPackage(raw.currentVersion) || isUrlPackage(raw.currentVersion) || !raw.update || !await Promise.resolve(filter(raw)) || mergedMode === 'ignore') {
+  // `-` removes an entry in pnpm overrides; it is not a version range
+  const isRemovalOverride = raw.currentVersion.trim() === '-'
+  if (isLocalPackage(raw.currentVersion) || isUrlPackage(raw.currentVersion) || isRemovalOverride || !raw.update || !await Promise.resolve(filter(raw)) || mergedMode === 'ignore') {
     return {
       ...raw,
       diff: null,
