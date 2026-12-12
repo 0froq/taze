@@ -33,6 +33,7 @@ it('drops the selector version', () => {
 })
 
 it('reports the dependency type an overrides key is limited to', () => {
+  expect(parseOverrideKey('foo@1> bar:peer')).toStrictEqual({ name: 'bar', dependencyType: 'peer' })
   expect(parseOverrideKey('vue:peer')).toStrictEqual({ name: 'vue', dependencyType: 'peer' })
   expect(parseOverrideKey('@types/node:prod')).toStrictEqual({ name: '@types/node', dependencyType: 'prod' })
   expect(parseOverrideKey('vite@5>esbuild:optional')).toStrictEqual({ name: 'esbuild', dependencyType: 'optional' })

@@ -38,7 +38,9 @@ export interface OverrideKey {
  * @see https://pnpm.io/settings/dependency-resolution#override-key-syntax
  */
 export function parseOverrideKey(input: string): OverrideKey {
-  const target = input.trim().split(overridesTargetSeparator).pop() ?? input
+  // pnpm trims the parent and the target separately, so a space after `>` is
+  // not part of the package name.
+  const target = input.trim().split(overridesTargetSeparator).pop()?.trim() ?? input.trim()
   const dependencyType = dependencyTypeSuffix.exec(target)
   const selector = dependencyType ? target.slice(0, -dependencyType[0].length) : target
   // The first `@` after the initial character opens the selector version, so a
