@@ -213,7 +213,7 @@ export interface CommonOptions {
    */
   fastNpmMetaApiEndpoint?: string
   /**
-   * Include peerDependencies in the update process
+   * Include peerDependencies and `:peer` overrides in the update process
    */
   peer?: boolean
   /**

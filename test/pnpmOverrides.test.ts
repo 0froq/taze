@@ -54,46 +54,35 @@ it('resolves the target package of every pnpm-workspace.yaml overrides key', asy
   const overrides = packages.find(p => p.name === 'pnpm-workspace:overrides') as PnpmWorkspaceMeta
 
   expect(
-    overrides.resolved.map(dep => ({
-      name: dep.name,
+    Object.fromEntries(overrides.resolved.map(dep => [dep.name, {
       targetVersion: dep.targetVersion,
       update: dep.update,
       resolveError: dep.resolveError,
-    })),
-  ).toMatchInlineSnapshot(`
-    [
-      {
-        "name": "react:peer",
-        "resolveError": undefined,
-        "targetVersion": "^19.0.0",
-        "update": true,
-      },
-      {
-        "name": "@types/node:prod",
-        "resolveError": undefined,
-        "targetVersion": "^24.0.0",
-        "update": true,
-      },
-      {
-        "name": "vite@5>esbuild:optional",
-        "resolveError": undefined,
-        "targetVersion": "^0.21.0",
-        "update": true,
-      },
-      {
-        "name": "vue:peer",
-        "resolveError": undefined,
-        "targetVersion": "*",
-        "update": false,
-      },
-      {
-        "name": "stylelint:optional",
-        "resolveError": undefined,
-        "targetVersion": "-",
-        "update": false,
-      },
-    ]
-  `)
+    }])),
+  ).toStrictEqual({
+    'react:peer': { targetVersion: '^18.0.0', update: false, resolveError: undefined },
+    '@types/node:prod': { targetVersion: '^24.0.0', update: true, resolveError: undefined },
+    'vite@5>esbuild:optional': { targetVersion: '^0.21.0', update: true, resolveError: undefined },
+    'vue:peer': { targetVersion: '*', update: false, resolveError: undefined },
+    'stylelint:optional': { targetVersion: '-', update: false, resolveError: undefined },
+  })
+})
+
+it('checks :peer overrides when peer checking is enabled', async () => {
+  const options: CheckOptions = {
+    cwd: `${process.cwd()}/test/fixtures/pnpm-overrides`,
+    loglevel: 'silent',
+    mode: 'major',
+    write: false,
+    force: true,
+    peer: true,
+  }
+
+  const { packages } = await CheckPackages(options, {})
+  const overrides = packages.find(p => p.name === 'pnpm-workspace:overrides') as PnpmWorkspaceMeta
+  const react = overrides.resolved.find(dep => dep.name === 'react:peer')!
+
+  expect([react.update, react.targetVersion]).toStrictEqual([true, '^19.0.0'])
 })
 
 it('applies dependency filters to the package an overrides key points at', async () => {

@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { parseOverridePackageName } from '../src/utils/package'
+import { parseOverrideKey, parseOverridePackageName } from '../src/utils/package'
 
 // pnpm override key grammar:
 //   override-key = [package-selector ">"] package-selector [dependency-type]
@@ -30,4 +30,12 @@ it('drops the selector version', () => {
   expect(parseOverridePackageName('typescript@>=4.0.0 <5.0.0')).toBe('typescript')
   expect(parseOverridePackageName('@foo/bar@1.0.0')).toBe('@foo/bar')
   expect(parseOverridePackageName('leaf@')).toBe('leaf')
+})
+
+it('reports the dependency type an overrides key is limited to', () => {
+  expect(parseOverrideKey('vue:peer')).toStrictEqual({ name: 'vue', dependencyType: 'peer' })
+  expect(parseOverrideKey('@types/node:prod')).toStrictEqual({ name: '@types/node', dependencyType: 'prod' })
+  expect(parseOverrideKey('vite@5>esbuild:optional')).toStrictEqual({ name: 'esbuild', dependencyType: 'optional' })
+  expect(parseOverrideKey('react-dom>react:peer')).toStrictEqual({ name: 'react', dependencyType: 'peer' })
+  expect(parseOverrideKey('vue@^2')).toStrictEqual({ name: 'vue', dependencyType: undefined })
 })

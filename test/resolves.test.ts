@@ -375,15 +375,23 @@ it('resolveDependency', async () => {
   expect(true).toBe((await resolveDependency(makePkgForPnpmOverrides('typescript@5.0.0', '^4.0.0'), options, filter)).update)
   expect(true).toBe((await resolveDependency(makePkgForPnpmOverrides('foo@1>typescript', '^4.0.0'), options, filter)).update)
   expect(true).toBe((await resolveDependency(makePkgForPnpmOverrides('typescript@>=4.0.0 <5.0.0', '^4.0.0'), options, filter)).update)
-  expect(true).toBe((await resolveDependency(makePkgForPnpmOverrides('typescript:peer', '^4.0.0'), options, filter)).update)
+  expect(true).toBe((await resolveDependency(makePkgForPnpmOverrides('typescript:prod', '^4.0.0'), options, filter)).update)
   expect(true).toBe((await resolveDependency(makePkgForPnpmOverrides('foo@1>typescript:prod', '^4.0.0'), options, filter)).update)
 
+  // `:peer` overrides replace a compatibility range, so raising the floor can
+  // only narrow it. They are skipped unless `--peer` asks for them.
+  const peerOverride = await resolveDependency(makePkgForPnpmOverrides('typescript:peer', '^4.0.0'), options, filter)
+  expect(peerOverride.resolveError).toBeUndefined()
+  expect(peerOverride.update).toBe(false)
+  expect(true).toBe((await resolveDependency(makePkgForPnpmOverrides('typescript:peer', '^4.0.0'), { ...options, peer: true }, filter)).update)
+
   // packages policies match the package an overrides key points at, not the key
-  const vueOverride = await resolveDependency(makePkgForPnpmOverrides('vue@^2:peer', '^3.4.0'), options, filter)
+  const vueOverride = await resolveDependency(makePkgForPnpmOverrides('vue@^2:peer', '^3.4.0'), { ...options, peer: true }, filter)
   expect(vueOverride.resolveError).toBeUndefined()
   expect(vueOverride.update).toBe(true)
   expect(false).toBe((await resolveDependency(makePkgForPnpmOverrides('typescript:peer', '^4.0.0'), {
     ...options,
+    peer: true,
     packageMode: { typescript: 'ignore' },
   }, filter)).update)
 })
